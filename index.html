@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的二次元档案馆</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;700&family=Zen+Maru+Gothic:wght@300;400;500;700&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sakura: #ffb7c5;
+    --sakura-deep: #e8849a;
+    --lavender: #c9b8e8;
+    --sky: #b8d8f8;
+    --night: #0f0c1e;
+    --night-mid: #1a1535;
+    --night-card: #221e3a;
+    --night-border: #3a3460;
+    --gold: #f5d98b;
+    --mint: #a8e6cf;
+    --text-main: #f0eafa;
+    --text-sub: #b0a8cc;
+    --glow-pink: rgba(255,183,197,0.35);
+    --glow-purple: rgba(201,184,232,0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--night);
+    color: var(--text-main);
+    font-family: 'Zen Maru Gothic', 'Noto Serif JP', sans-serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--night); }
+  ::-webkit-scrollbar-thumb { background: var(--sakura-deep); border-radius: 3px; }
+
+  /* ===== CANVAS BACKGROUND ===== */
+  #star-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== PETALS ===== */
+  .petal-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .petal {
+    position: absolute;
+    top: -20px;
+    width: 10px;
+    height: 10px;
+    background: var(--sakura);
+    border-radius: 0 50% 50% 50%;
+    opacity: 0.7;
+    animation: fall linear infinite;
+    transform-origin: center;
+  }
+
+  @keyframes fall {
+    0%   { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0.8; }
+    50%  { transform: translateY(50vh) rotate(180deg) translateX(60px); }
+    100% { transform: translateY(105vh) rotate(360deg) translateX(-40px); opacity: 0; }
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 60px;
+    background: rgba(15,12,30,0.7);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,183,197,0.15);
+  }
+
+  .nav-logo {
+    font-family: 'Ma Shan Zheng', serif;
+    font-size: 1.5rem;
+    color: var(--sakura);
+    letter-spacing: 0.05em;
+    text-shadow: 0 0 20px var(--glow-pink);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--text-sub);
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    transition: color 0.3s, text-shadow 0.3s;
+    position: relative;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--sakura);
+    transition: width 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--sakura); text-shadow: 0 0 12px var(--glow-pink); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* ===== SECTIONS COMMON ===== */
+  section {
+    position: relative;
+    z-index: 2;
+    padding: 100px 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.25em;
+    color: var(--sakura-deep);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+
+  .section-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.2;
+    margin-bottom: 56px;
+    position: relative;
+  }
+
+  .section-title .jp {
+    font-size: 0.45em;
+    color: var(--lavender);
+    display: block;
+    font-weight: 300;
+    letter-spacing: 0.3em;
+    margin-top: 6px;
+  }
+
+  .section-title::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--sakura), transparent);
+    margin-top: 18px;
+  }
+
+  /* ===== HERO ===== */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding-top: 80px;
+    max-width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .hero-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 60px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+
+  .hero-text { }
+
+  .hero-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    color: var(--sakura);
+    border: 1px solid rgba(255,183,197,0.4);
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-bottom: 28px;
+    background: rgba(255,183,197,0.06);
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero-name {
+    font-family: 'Ma Shan Zheng', serif;
+    font-size: clamp(3.5rem, 7vw, 6rem);
+    line-height: 1.05;
+    color: var(--text-main);
+    margin-bottom: 12px;
+    animation: fadeUp 0.9s 0.1s ease both;
+  }
+
+  .hero-name span {
+    color: var(--sakura);
+    text-shadow: 0 0 40px var(--glow-pink);
+  }
+
+  .hero-subtitle {
+    font-size: 1.05rem;
+    color: var(--text-sub);
+    line-height: 1.8;
+    margin-bottom: 40px;
+    animation: fadeUp 1s 0.2s ease both;
+    font-weight: 300;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 36px;
+    animation: fadeUp 1s 0.3s ease both;
+  }
+
+  .stat-item { text-align: center; }
+
+  .stat-num {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--sakura);
+    display: block;
+    text-shadow: 0 0 20px var(--glow-pink);
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--text-sub);
+    letter-spacing: 0.1em;
+  }
+
+  .hero-visual {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    animation: fadeIn 1.2s 0.4s ease both;
+  }
+
+  .hero-circle {
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, var(--lavender) 0%, var(--sakura) 40%, var(--night-mid) 70%);
+    opacity: 0.18;
+    position: absolute;
+    animation: pulse 4s ease-in-out infinite;
+  }
+
+  .hero-frame {
+    width: 300px;
+    height: 360px;
+    background: var(--night-card);
+    border: 1px solid rgba(255,183,197,0.25);
+    border-radius: 20px 20px 60% 60% / 20px 20px 40px 40px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(255,183,197,0.1);
+  }
+
+  .hero-frame-deco {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 8px;
+    background: linear-gradient(90deg, var(--sakura), var(--lavender), var(--sky));
+  }
+
+  .hero-avatar-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .avatar-icon {
+    width: 90px;
+    height: 90px;
+    background: linear-gradient(135deg, var(--lavender), var(--sakura));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    opacity: 0.9;
+  }
+
+  .avatar-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,183,197,0.1);
+    border: 1px solid rgba(255,183,197,0.3);
+    padding: 8px 20px;
+    border-radius: 20px;
+  }
+
+  .avatar-badge-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--mint);
+    border-radius: 50%;
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  .avatar-badge span {
+    font-size: 0.78rem;
+    color: var(--text-sub);
+  }
+
+  .hero-frame-corner {
+    position: absolute;
+    bottom: 20px; right: 20px;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.68rem;
+    color: rgba(255,183,197,0.4);
+    letter-spacing: 0.15em;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.18; }
+    50% { transform: scale(1.08); opacity: 0.25; }
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* ===== TIMELINE ===== */
+  .timeline-list {
+    position: relative;
+    padding-left: 30px;
+  }
+
+  .timeline-line {
+    position: absolute;
+    left: 10px;
+    top: 8px;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--sakura), var(--lavender), transparent);
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 52px;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 0.6s, transform 0.6s;
+  }
+
+  .timeline-item.visible { opacity: 1; transform: translateX(0); }
+
+  .timeline-dot {
+    position: absolute;
+    left: -26px;
+    top: 6px;
+    width: 12px;
+    height: 12px;
+    background: var(--sakura);
+    border-radius: 50%;
+    border: 2px solid var(--night);
+    box-shadow: 0 0 12px var(--glow-pink);
+  }
+
+  .timeline-year {
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    color: var(--sakura-deep);
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+
+  .timeline-card {
+    background: var(--night-card);
+    border: 1px solid var(--night-border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    cursor: default;
+  }
+
+  .timeline-card:hover {
+    border-color: rgba(255,183,197,0.4);
+    box-shadow: 0 4px 20px rgba(255,183,197,0.08);
+  }
+
+  .timeline-card-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 6px;
+  }
+
+  .timeline-card-desc {
+    font-size: 0.85rem;
+    color: var(--text-sub);
+    line-height: 1.7;
+  }
+
+  .timeline-tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-top: 10px;
+    letter-spacing: 0.08em;
+  }
+
+  .tag-award  { background: rgba(245,217,139,0.15); color: var(--gold); border: 1px solid rgba(245,217,139,0.3); }
+  .tag-travel { background: rgba(168,230,207,0.15); color: var(--mint); border: 1px solid rgba(168,230,207,0.3); }
+  .tag-study  { background: rgba(184,216,248,0.15); color: var(--sky);  border: 1px solid rgba(184,216,248,0.3); }
+  .tag-life   { background: rgba(201,184,232,0.15); color: var(--lavender); border: 1px solid rgba(201,184,232,0.3); }
+
+  .timeline-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+  }
+
+  /* ===== AWARDS ===== */
+  .awards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 24px;
+  }
+
+  .award-card {
+    background: var(--night-card);
+    border: 1px solid var(--night-border);
+    border-radius: 16px;
+    padding: 28px 24px;
+    text-align: center;
+    transition: all 0.4s cubic-bezier(0.23,1,0.32,1);
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  .award-card.visible { opacity: 1; transform: translateY(0); }
+
+  .award-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--sakura), var(--lavender));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .award-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(255,183,197,0.35);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3), 0 0 30px rgba(255,183,197,0.08);
+  }
+
+  .award-card:hover::before { opacity: 1; }
+
+  .award-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+  }
+
+  .award-icon-gold   { background: rgba(245,217,139,0.15); border: 1px solid rgba(245,217,139,0.3); }
+  .award-icon-silver { background: rgba(200,200,220,0.15); border: 1px solid rgba(200,200,220,0.3); }
+  .award-icon-mint   { background: rgba(168,230,207,0.15); border: 1px solid rgba(168,230,207,0.3); }
+
+  .award-name {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+
+  .award-org {
+    font-size: 0.75rem;
+    color: var(--text-sub);
+    margin-bottom: 6px;
+  }
+
+  .award-year {
+    font-size: 0.7rem;
+    color: var(--sakura-deep);
+    letter-spacing: 0.1em;
+  }
+
+  /* ===== TRAVEL ===== */
+  .travel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+  }
+
+  .travel-card {
+    background: var(--night-card);
+    border: 1px solid var(--night-border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: all 0.4s;
+    opacity: 0;
+    transform: scale(0.95);
+    cursor: default;
+  }
+
+  .travel-card.visible { opacity: 1; transform: scale(1); }
+
+  .travel-card:hover {
+    transform: translateY(-6px) scale(1.01);
+    border-color: rgba(184,216,248,0.4);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+  }
+
+  .travel-img {
+    width: 100%;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .travel-body {
+    padding: 14px 16px;
+  }
+
+  .travel-place {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 4px;
+  }
+
+  .travel-date {
+    font-size: 0.72rem;
+    color: var(--text-sub);
+  }
+
+  .travel-memo {
+    font-size: 0.78rem;
+    color: var(--text-sub);
+    margin-top: 6px;
+    line-height: 1.6;
+  }
+
+  /* ===== LEARNING ===== */
+  .learning-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .learning-card {
+    background: var(--night-card);
+    border: 1px solid var(--night-border);
+    border-radius: 14px;
+    padding: 24px;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.5s, transform 0.5s, border-color 0.3s;
+  }
+
+  .learning-card.visible { opacity: 1; transform: translateY(0); }
+  .learning-card:hover { border-color: rgba(184,216,248,0.4); }
+
+  .learning-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .learning-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .learning-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 4px;
+  }
+
+  .learning-sub {
+    font-size: 0.75rem;
+    color: var(--text-sub);
+  }
+
+  .progress-bar-bg {
+    background: rgba(255,255,255,0.06);
+    border-radius: 6px;
+    height: 6px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    width: 0;
+    transition: width 1.2s cubic-bezier(0.23,1,0.32,1);
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: var(--text-sub);
+  }
+
+  .learning-note {
+    font-size: 0.8rem;
+    color: var(--text-sub);
+    line-height: 1.7;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--night-border);
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 60px 20px;
+    border-top: 1px solid rgba(255,183,197,0.1);
+  }
+
+  .footer-logo {
+    font-family: 'Ma Shan Zheng', serif;
+    font-size: 2rem;
+    color: var(--sakura);
+    text-shadow: 0 0 20px var(--glow-pink);
+    margin-bottom: 12px;
+  }
+
+  .footer-note {
+    font-size: 0.75rem;
+    color: var(--text-sub);
+    letter-spacing: 0.12em;
+    opacity: 0.7;
+  }
+
+  /* ===== DECORATIVE ===== */
+  .section-deco {
+    position: absolute;
+    right: 60px;
+    top: 100px;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 6rem;
+    font-weight: 700;
+    color: rgba(255,183,197,0.04);
+    pointer-events: none;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    z-index: 0;
+  }
+
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,183,197,0.2), transparent);
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    nav { padding: 14px 24px; }
+    .nav-links { gap: 20px; }
+    section { padding: 80px 24px; }
+    .hero-inner { grid-template-columns: 1fr; padding: 0 24px; gap: 40px; text-align: center; }
+    .hero-stats { justify-content: center; }
+    .hero-visual { display: none; }
+    .timeline-grid { grid-template-columns: 1fr; }
+    .learning-grid { grid-template-columns: 1fr; }
+    .section-deco { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Stars Canvas -->
+<canvas id="star-canvas"></canvas>
+
+<!-- Sakura Petals -->
+<div class="petal-container" id="petals"></div>
+
+<!-- Navigation -->
+<nav>
+  <div class="nav-logo">档案馆</div>
+  <ul class="nav-links">
+    <li><a href="#timeline">大事记</a></li>
+    <li><a href="#awards">荣誉</a></li>
+    <li><a href="#travel">足迹</a></li>
+    <li><a href="#learning">学习</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<div id="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-tag">Personal Archive / 私人档案</div>
+      <h1 class="hero-name">你的<span>名字</span></h1>
+      <p class="hero-subtitle">
+        这里记录着我走过的路、得到的荣耀、<br>
+        去过的远方，以及不断成长的痕迹。<br>
+        <span style="font-size:0.85em; opacity:0.7; letter-spacing:0.15em;">MEMORIES · GROWTH · ADVENTURE</span>
+      </p>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-num" id="counter-awards">0</span>
+          <span class="stat-label">项荣誉</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num" id="counter-places">0</span>
+          <span class="stat-label">个城市</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num" id="counter-years">0</span>
+          <span class="stat-label">年历程</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-circle"></div>
+      <div class="hero-frame">
+        <div class="hero-frame-deco"></div>
+        <div class="hero-avatar-placeholder">
+          <div class="avatar-icon">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <circle cx="22" cy="16" r="9" fill="rgba(255,183,197,0.7)"/>
+              <path d="M4 40 C4 28 40 28 40 40" fill="rgba(201,184,232,0.5)"/>
+            </svg>
+          </div>
+          <div class="avatar-badge">
+            <div class="avatar-badge-dot"></div>
+            <span>在线更新中...</span>
+          </div>
+          <div style="font-size:0.72rem; color:rgba(255,183,197,0.5); letter-spacing:0.12em; text-align:center; padding:0 20px;">
+            可在此放置<br>你的头像图片
+          </div>
+        </div>
+        <div class="hero-frame-corner">2021 ~ NOW</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- Timeline -->
+<section id="timeline" style="position:relative;">
+  <div class="section-deco">記録</div>
+  <div class="section-label">CHRONICLE</div>
+  <h2 class="section-title">
+    大事记
+    <span class="jp">TIMELINE · 时光印记</span>
+  </h2>
+
+  <div class="timeline-grid">
+    <div>
+      <h3 style="font-size:0.8rem; letter-spacing:0.2em; color:var(--lavender); margin-bottom:28px; font-weight:500;">2023 — 2024</h3>
+      <div class="timeline-list">
+        <div class="timeline-line"></div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">2024 · 03</div>
+          <div class="timeline-card">
+            <div class="timeline-card-title">在此填写你的重要事件</div>
+            <div class="timeline-card-desc">详细描述这件事情的经过和意义，让未来的自己回忆起这段珍贵的时光。</div>
+            <span class="timeline-tag tag-award">荣誉</span>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">2023 · 11</div>
+          <div class="timeline-card">
+            <div class="timeline-card-title">第一次独自旅行</div>
+            <div class="timeline-card-desc">背上行囊，踏上了期待已久的旅程，感受到了前所未有的自由。</div>
+            <span class="timeline-tag tag-travel">旅行</span>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">2023 · 06</div>
+          <div class="timeline-card">
+            <div class="timeline-card-title">学习了新的技能</div>
+            <div class="timeline-card-desc">在这一阶段，掌握了一项新的能力，打开了新的可能性。</div>
+            <span class="timeline-tag tag-study">学习</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h3 style="font-size:0.8rem; letter-spacing:0.2em; color:var(--lavender); margin-bottom:28px; font-weight:500;">2021 — 2022</h3>
+      <div class="timeline-list">
+        <div class="timeline-line"></div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background:var(--lavender);"></div>
+          <div class="timeline-year">2022 · 09</div>
+          <div class="timeline-card">
+            <div class="timeline-card-title">人生的重要节点</div>
+            <div class="timeline-card-desc">这是一个改变了人生方向的重要时刻，值得永远铭记。</div>
+            <span class="timeline-tag tag-life">生活</span>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background:var(--lavender);"></div>
+          <div class="timeline-year">2022 · 04</div>
+          <div class="timeline-card">
+            <div class="timeline-card-title">获得了第一个大奖</div>
+            <div class="timeline-card-desc">付出了无数努力，终于在这一刻得到了认可，泪水与喜悦交织。</div>
+            <span class="timeline-tag tag-award">荣誉</span>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background:var(--lavender);"></div>
+          <div class="timeline-year">2021 · 01</div>
+          <div class="timeline-card">
+            <div class="timeline-card-title">新的起点</div>
+            <div class="timeline-card-desc">一段新旅程的开始，带着期待与热忱出发。</div>
+            <span class="timeline-tag tag-life">生活</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- Awards -->
+<section id="awards" style="position:relative;">
+  <div class="section-deco">栄光</div>
+  <div class="section-label">ACHIEVEMENTS</div>
+  <h2 class="section-title">
+    荣誉奖项
+    <span class="jp">AWARDS · 闪光时刻</span>
+  </h2>
+
+  <div class="awards-grid">
+    <div class="award-card" style="transition-delay:0s">
+      <div class="award-icon award-icon-gold">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <polygon points="14,2 17.5,10.5 26,11.5 20,17.5 22,26 14,21.5 6,26 8,17.5 2,11.5 10.5,10.5" fill="rgba(245,217,139,0.8)"/>
+        </svg>
+      </div>
+      <div class="award-name">一等奖 / 特等奖</div>
+      <div class="award-org">颁奖机构或赛事名称</div>
+      <div class="award-year">2024</div>
+    </div>
+
+    <div class="award-card" style="transition-delay:0.08s">
+      <div class="award-icon award-icon-silver">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="10" r="8" stroke="rgba(200,200,220,0.7)" stroke-width="2" fill="none"/>
+          <path d="M10 20 L14 26 L18 20" stroke="rgba(200,200,220,0.7)" stroke-width="1.5" fill="none"/>
+          <line x1="14" y1="18" x2="14" y2="20" stroke="rgba(200,200,220,0.7)" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="award-name">优秀学生 / 学业奖学金</div>
+      <div class="award-org">学校或机构名称</div>
+      <div class="award-year">2023</div>
+    </div>
+
+    <div class="award-card" style="transition-delay:0.16s">
+      <div class="award-icon award-icon-mint">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect x="6" y="14" width="4" height="10" rx="1" fill="rgba(168,230,207,0.7)"/>
+          <rect x="12" y="10" width="4" height="14" rx="1" fill="rgba(168,230,207,0.7)"/>
+          <rect x="18" y="6" width="4" height="18" rx="1" fill="rgba(168,230,207,0.7)"/>
+        </svg>
+      </div>
+      <div class="award-name">竞赛 / 比赛奖项</div>
+      <div class="award-org">主办单位名称</div>
+      <div class="award-year">2023</div>
+    </div>
+
+    <div class="award-card" style="transition-delay:0.24s">
+      <div class="award-icon award-icon-gold">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect x="8" y="6" width="12" height="14" rx="2" stroke="rgba(245,217,139,0.7)" stroke-width="1.5" fill="none"/>
+          <line x1="11" y1="10" x2="17" y2="10" stroke="rgba(245,217,139,0.7)" stroke-width="1.2"/>
+          <line x1="11" y1="13" x2="17" y2="13" stroke="rgba(245,217,139,0.7)" stroke-width="1.2"/>
+          <line x1="11" y1="16" x2="14" y2="16" stroke="rgba(245,217,139,0.7)" stroke-width="1.2"/>
+          <path d="M10 20 L14 24 L18 20" stroke="rgba(245,217,139,0.5)" stroke-width="1.2" fill="none"/>
+        </svg>
+      </div>
+      <div class="award-name">资格证书 / 认证</div>
+      <div class="award-org">认证机构名称</div>
+      <div class="award-year">2022</div>
+    </div>
+
+    <div class="award-card" style="transition-delay:0.32s">
+      <div class="award-icon award-icon-silver">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="10" stroke="rgba(200,200,220,0.5)" stroke-width="1.5" fill="none"/>
+          <circle cx="14" cy="14" r="5" fill="rgba(200,200,220,0.25)"/>
+          <line x1="14" y1="4" x2="14" y2="7" stroke="rgba(200,200,220,0.7)" stroke-width="1.5"/>
+          <line x1="14" y1="21" x2="14" y2="24" stroke="rgba(200,200,220,0.7)" stroke-width="1.5"/>
+          <line x1="4" y1="14" x2="7" y2="14" stroke="rgba(200,200,220,0.7)" stroke-width="1.5"/>
+          <line x1="21" y1="14" x2="24" y2="14" stroke="rgba(200,200,220,0.7)" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="award-name">在此添加更多奖项</div>
+      <div class="award-org">颁奖机构</div>
+      <div class="award-year">2022</div>
+    </div>
+
+    <div class="award-card" style="transition-delay:0.4s; border-style: dashed; opacity:0.5; cursor:pointer;">
+      <div class="award-icon" style="background:rgba(255,255,255,0.03); border:1px dashed rgba(255,255,255,0.1); margin:0 auto 16px;">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <line x1="10" y1="4" x2="10" y2="16" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+          <line x1="4" y1="10" x2="16" y2="10" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="award-name" style="color:var(--text-sub);">添加新奖项</div>
+      <div class="award-org">编辑 HTML 以添加</div>
+      <div class="award-year">--</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- Travel -->
+<section id="travel" style="position:relative;">
+  <div class="section-deco">旅路</div>
+  <div class="section-label">FOOTPRINTS</div>
+  <h2 class="section-title">
+    旅行足迹
+    <span class="jp">TRAVEL · 走过的地方</span>
+  </h2>
+
+  <div class="travel-grid">
+    <div class="travel-card">
+      <div class="travel-img" style="background: linear-gradient(135deg, #1a3a5c, #2d6a9f);">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="20" r="8" stroke="rgba(184,216,248,0.7)" stroke-width="1.5" fill="rgba(184,216,248,0.1)"/>
+          <path d="M12 38 Q24 26 36 38" stroke="rgba(184,216,248,0.4)" stroke-width="1.5" fill="none"/>
+          <line x1="24" y1="28" x2="24" y2="34" stroke="rgba(184,216,248,0.6)" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="travel-body">
+        <div class="travel-place">北京</div>
+        <div class="travel-date">2024 · 05</div>
+        <div class="travel-memo">故宫、长城，历史厚重的首都之旅。</div>
+      </div>
+    </div>
+
+    <div class="travel-card">
+      <div class="travel-img" style="background: linear-gradient(135deg, #2d1a3a, #5c2d6a);">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <path d="M16 36 L24 12 L32 36" stroke="rgba(201,184,232,0.7)" stroke-width="1.5" fill="none"/>
+          <line x1="18" y1="28" x2="30" y2="28" stroke="rgba(201,184,232,0.5)" stroke-width="1.2"/>
+          <circle cx="24" cy="10" r="4" fill="rgba(201,184,232,0.2)" stroke="rgba(201,184,232,0.6)" stroke-width="1.2"/>
+        </svg>
+      </div>
+      <div class="travel-body">
+        <div class="travel-place">成都</div>
+        <div class="travel-date">2023 · 10</div>
+        <div class="travel-memo">宽窄巷子、熊猫基地，慢节奏的天府之国。</div>
+      </div>
+    </div>
+
+    <div class="travel-card">
+      <div class="travel-img" style="background: linear-gradient(135deg, #1a3a2d, #2d6a50);">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <rect x="16" y="22" width="16" height="12" rx="1" stroke="rgba(168,230,207,0.7)" stroke-width="1.5" fill="none"/>
+          <path d="M13 22 L24 12 L35 22" stroke="rgba(168,230,207,0.6)" stroke-width="1.5" fill="none"/>
+          <rect x="21" y="28" width="6" height="6" fill="rgba(168,230,207,0.2)" stroke="rgba(168,230,207,0.5)" stroke-width="1"/>
+        </svg>
+      </div>
+      <div class="travel-body">
+        <div class="travel-place">上海</div>
+        <div class="travel-date">2023 · 07</div>
+        <div class="travel-memo">外滩夜景、东方明珠，摩登都市的魅力。</div>
+      </div>
+    </div>
+
+    <div class="travel-card">
+      <div class="travel-img" style="background: linear-gradient(135deg, #3a2a1a, #8a5a2a);">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <path d="M8 32 Q16 20 24 28 Q32 36 40 20" stroke="rgba(245,217,139,0.6)" stroke-width="1.5" fill="none"/>
+          <circle cx="16" cy="16" r="5" fill="rgba(245,217,139,0.12)" stroke="rgba(245,217,139,0.5)" stroke-width="1.2"/>
+          <line x1="16" y1="6" x2="16" y2="10" stroke="rgba(245,217,139,0.5)" stroke-width="1.2"/>
+          <line x1="8" y1="16" x2="10.5" y2="16" stroke="rgba(245,217,139,0.5)" stroke-width="1.2"/>
+          <line x1="22" y1="16" x2="24" y2="16" stroke="rgba(245,217,139,0.5)" stroke-width="1.2"/>
+        </svg>
+      </div>
+      <div class="travel-body">
+        <div class="travel-place">西安</div>
+        <div class="travel-date">2022 · 08</div>
+        <div class="travel-memo">兵马俑、大雁塔，千年古都的震撼。</div>
+      </div>
+    </div>
+
+    <div class="travel-card">
+      <div class="travel-img" style="background: linear-gradient(135deg, #1a2a3a, #2a4a6a);">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <path d="M12 28 Q18 16 24 20 Q30 24 36 14" stroke="rgba(184,216,248,0.6)" stroke-width="1.5" fill="none"/>
+          <path d="M12 36 Q18 24 24 28 Q30 32 36 22" stroke="rgba(184,216,248,0.3)" stroke-width="1" fill="none"/>
+          <circle cx="36" cy="13" r="3" fill="rgba(184,216,248,0.3)"/>
+        </svg>
+      </div>
+      <div class="travel-body">
+        <div class="travel-place">杭州</div>
+        <div class="travel-date">2022 · 04</div>
+        <div class="travel-memo">西湖烟雨、断桥残雪，最忆是杭州。</div>
+      </div>
+    </div>
+
+    <div class="travel-card" style="border-style:dashed; opacity:0.4;">
+      <div class="travel-img" style="background: rgba(255,255,255,0.02);">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <line x1="14" y1="4" x2="14" y2="24" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+          <line x1="4" y1="14" x2="24" y2="14" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="travel-body">
+        <div class="travel-place" style="color:var(--text-sub);">下一个目的地</div>
+        <div class="travel-date">待定</div>
+        <div class="travel-memo">编辑代码以添加旅行记录</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- Learning -->
+<section id="learning" style="position:relative;">
+  <div class="section-deco">成長</div>
+  <div class="section-label">GROWTH PATH</div>
+  <h2 class="section-title">
+    学习历程
+    <span class="jp">LEARNING · 知识与成长</span>
+  </h2>
+
+  <div class="learning-grid">
+    <div class="learning-card">
+      <div class="learning-header">
+        <div class="learning-icon" style="background:rgba(184,216,248,0.15); border:1px solid rgba(184,216,248,0.3);">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <rect x="3" y="5" width="14" height="12" rx="1.5" stroke="rgba(184,216,248,0.8)" stroke-width="1.3" fill="none"/>
+            <line x1="6" y1="9" x2="14" y2="9" stroke="rgba(184,216,248,0.6)" stroke-width="1"/>
+            <line x1="6" y1="12" x2="11" y2="12" stroke="rgba(184,216,248,0.6)" stroke-width="1"/>
+            <circle cx="17" cy="15" r="4" fill="rgba(184,216,248,0.15)" stroke="rgba(184,216,248,0.6)" stroke-width="1"/>
+            <line x1="17" y1="13" x2="17" y2="17" stroke="rgba(184,216,248,0.6)" stroke-width="1"/>
+            <line x1="15" y1="15" x2="19" y2="15" stroke="rgba(184,216,248,0.6)" stroke-width="1"/>
+          </svg>
+        </div>
+        <div>
+          <div class="learning-title">编程与开发</div>
+          <div class="learning-sub">Python / Web / 算法</div>
+        </div>
+      </div>
+      <div>
+        <div class="progress-label"><span>Python</span><span>85%</span></div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="background:linear-gradient(90deg, var(--sky), var(--lavender));" data-width="85"></div></div>
+        <div class="progress-label" style="margin-top:10px;"><span>Web 前端</span><span>70%</span></div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="background:linear-gradient(90deg, var(--sakura), var(--lavender));" data-width="70"></div></div>
+        <div class="progress-label" style="margin-top:10px;"><span>算法竞赛</span><span>60%</span></div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="background:linear-gradient(90deg, var(--mint), var(--sky));" data-width="60"></div></div>
+      </div>
+      <div class="learning-note">从第一行 Hello World 到独立完成项目，代码改变了我看世界的方式。</div>
+    </div>
+
+    <div class="learning-card">
+      <div class="learning-header">
+        <div class="learning-icon" style="background:rgba(245,217,139,0.12); border:1px solid rgba(245,217,139,0.3);">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <circle cx="11" cy="11" r="8" stroke="rgba(245,217,139,0.7)" stroke-width="1.3" fill="none"/>
+            <path d="M7 11 Q9 7 11 11 Q13 15 15 11" stroke="rgba(245,217,139,0.6)" stroke-width="1" fill="none"/>
+          </svg>
+        </div>
+        <div>
+          <div class="learning-title">语言学习</div>
+          <div class="learning-sub">日语 / 英语</div>
+        </div>
+      </div>
+      <div>
+        <div class="progress-label"><span>英语</span><span>80%</span></div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="background:linear-gradient(90deg, var(--gold), #e8a050);" data-width="80"></div></div>
+        <div class="progress-label" style="margin-top:10px;"><span>日语</span><span>45%</span></div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="background:linear-gradient(90deg, var(--sakura), var(--gold));" data-width="45"></div></div>
+      </div>
+      <div class="learning-note">言語は世界への窓。语言是通往世界的窗口，一直在路上。</div>
+    </div>
+
+    <div class="learning-card">
+      <div class="learning-header">
+        <div class="learning-icon" style="background:rgba(168,230,207,0.12); border:1px solid rgba(168,230,207,0.3);">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <rect x="4" y="4" width="6" height="6" rx="1" stroke="rgba(168,230,207,0.7)" stroke-width="1.2" fill="none"/>
+            <rect x="12" y="4" width="6" height="6" rx="1" stroke="rgba(168,230,207,0.5)" stroke-width="1.2" fill="none"/>
+            <rect x="4" y="12" width="6" height="6" rx="1" stroke="rgba(168,230,207,0.5)" stroke-width="1.2" fill="none"/>
+            <rect x="12" y="12" width="6" height="6" rx="1" stroke="rgba(168,230,207,0.3)" stroke-width="1.2" fill="none"/>
+          </svg>
+        </div>
+        <div>
+          <div class="learning-title">专业课程</div>
+          <div class="learning-sub">在此填写你的专业领域</div>
+        </div>
+      </div>
+      <div>
+        <div class="progress-label"><span>核心课程 A</span><span>90%</span></div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="background:linear-gradient(90deg, var(--mint), var(--sky));" data-width="90"></div></div>
+        <div class="progress-label" style="margin-top:10px;"><span>核心课程 B</span><span>75%</span></div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="background:linear-gradient(90deg, var(--mint), var(--lavender));" data-width="75"></div></div>
+        <div class="progress-label" style="margin-top:10px;"><span>实践项目</span><span>65%</span></div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="background:linear-gradient(90deg, var(--sky), var(--mint));" data-width="65"></div></div>
+      </div>
+      <div class="learning-note">在专业领域不断深耕，将理论知识转化为实际能力。</div>
+    </div>
+
+    <div class="learning-card">
+      <div class="learning-header">
+        <div class="learning-icon" style="background:rgba(201,184,232,0.12); border:1px solid rgba(201,184,232,0.3);">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <circle cx="11" cy="7" r="4" stroke="rgba(201,184,232,0.7)" stroke-width="1.2" fill="none"/>
+            <path d="M5 19 C5 14 17 14 17 19" stroke="rgba(201,184,232,0.6)" stroke-width="1.2" fill="none"/>
+          </svg>
+        </div>
+        <div>
+          <div class="learning-title">兴趣爱好</div>
+          <div class="learning-sub">绘画 / 音乐 / 阅读</div>
+        </div>
+      </div>
+      <div>
+        <div class="progress-label"><span>插画 / 绘画</span><span>55%</span></div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="background:linear-gradient(90deg, var(--lavender), var(--sakura));" data-width="55"></div></div>
+        <div class="progress-label" style="margin-top:10px;"><span>音乐</span><span>40%</span></div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="background:linear-gradient(90deg, var(--sakura), var(--lavender));" data-width="40"></div></div>
+      </div>
+      <div class="learning-note">二次元带给我的不只是快乐，更是创作的灵感与对美的感知力。</div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-logo">档案馆 · Archive</div>
+  <p class="footer-note">PERSONAL · PRIVATE · MEMORABLE &nbsp;&nbsp;|&nbsp;&nbsp; Made with love</p>
+</footer>
+
+<script>
+// === Star Canvas ===
+(function() {
+  const canvas = document.getElementById('star-canvas');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function initStars() {
+    stars = [];
+    for (let i = 0; i < 140; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.2 + 0.2,
+        a: Math.random(),
+        speed: Math.random() * 0.008 + 0.002,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function drawStars(t) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      const alpha = s.a * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,230,245,${alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(drawStars);
+  }
+
+  resize();
+  initStars();
+  requestAnimationFrame(drawStars);
+  window.addEventListener('resize', () => { resize(); initStars(); });
+})();
+
+// === Sakura Petals ===
+(function() {
+  const container = document.getElementById('petals');
+  const PETAL_COUNT = 18;
+  const colors = ['#ffb7c5','#ffc8d5','#e8849a','#f0d0e8','#d4b0e0'];
+
+  for (let i = 0; i < PETAL_COUNT; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    const size = 6 + Math.random() * 8;
+    p.style.cssText = `
+      left: ${Math.random() * 100}%;
+      width: ${size}px;
+      height: ${size}px;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      animation-duration: ${8 + Math.random() * 12}s;
+      animation-delay: ${-Math.random() * 15}s;
+      opacity: ${0.4 + Math.random() * 0.4};
+      border-radius: ${Math.random() > 0.5 ? '0 50% 50% 50%' : '50% 0 50% 50%'};
+    `;
+    container.appendChild(p);
+  }
+})();
+
+// === Intersection Observer for animations ===
+(function() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, idx) => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const delay = el.dataset.delay || 0;
+        setTimeout(() => {
+          el.classList.add('visible');
+          // Animate progress bars
+          const bars = el.querySelectorAll('.progress-bar-fill');
+          bars.forEach(bar => {
+            bar.style.width = bar.dataset.width + '%';
+          });
+        }, delay * 120);
+        observer.unobserve(el);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.timeline-item, .award-card, .travel-card, .learning-card').forEach((el, i) => {
+    el.dataset.delay = i % 4;
+    observer.observe(el);
+  });
+})();
+
+// === Counter Animation ===
+(function() {
+  const targets = [
+    { id: 'counter-awards', end: 8 },
+    { id: 'counter-places', end: 12 },
+    { id: 'counter-years', end: 4 }
+  ];
+
+  function animateCounter(el, end, duration) {
+    let start = 0;
+    const step = end / (duration / 16);
+    const timer = setInterval(() => {
+      start += step;
+      if (start >= end) { el.textContent = end; clearInterval(timer); return; }
+      el.textContent = Math.floor(start);
+    }, 16);
+  }
+
+  setTimeout(() => {
+    targets.forEach(t => {
+      const el = document.getElementById(t.id);
+      if (el) animateCounter(el, t.end, 1800);
+    });
+  }, 800);
+})();
+</script>
+</body>
+</html>
